@@ -5,6 +5,14 @@
 *.html diff=html
 *.md diff=markdown
 *.php diff=php
+*.blade.php linguist-language=PHP
+
+/public/front/** linguist-vendored
+/public/dashboardfiles/** linguist-vendored
+/public/images/** linguist-vendored
+/public/sass/** linguist-vendored
+/public/css/** linguist-generated
+/public/js/** linguist-generated
 
 /.github export-ignore
 CHANGELOG.md export-ignore

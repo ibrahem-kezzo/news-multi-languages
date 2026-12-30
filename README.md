@@ -1,203 +1,95 @@
-# Multi-Language News Platform
-A modular news management system built with Laravel 10. It provides a public news interface and an administrative dashboard for managing users, categories, posts, site settings, and localized content.
-The application is configured for Arabic, English, and French content. Translatable fields are stored through dedicated translation models, while the public pages and REST API expose the active locale through Laravel resources.
-## Features
-- Responsive public website for browsing categories and news posts.
-- Multi-language content for Arabic, English, and French.
-- Main categories and nested subcategories.
-- News articles with title, content, short description, tags, image, and category.
-- Dashboard for:
-  - Creating and managing users.
-  - Assigning `admin` and `writer` roles.
-  - Creating, editing, and deleting categories.
-  - Creating, editing, and deleting posts.
-  - Updating site title, address, contact information, social links, logo, and favicon.
-- Role-based authorization using Laravel policies.
-- DataTables-powered dashboard listings.
-- Image uploads for posts, categories, logos, and favicons.
-- Soft deletion support for articles and categories.
-- REST API resources for settings, categories, posts, and authenticated users.
-- Laravel authentication and Sanctum-based API protection.
-## Technology Stack
-| Area | Technology |
-|---|---|
-| Backend | PHP 8.1+, Laravel 10 |
-| Database | MySQL by default |
-| Authentication | Laravel Auth, Laravel UI, Laravel Sanctum |
-| Authorization | Laravel Policies |
-| Localization | Astrotomic Laravel Translatable, mcamara Laravel Localization |
-| Frontend | Blade, Bootstrap 5, jQuery |
-| Dashboard UI | CoreUI assets, Yajra DataTables |
-| Asset Build | Vite 4, Sass |
-| API Format | JSON and Laravel API Resources |
-| Testing | PHPUnit 10, Mockery |
-| Code Quality | Laravel Pint |
-## Supported Languages
-The application currently defines these locales in `config/app.php`:
-- Arabic: `ar`
-- English: `en`
-- French: `fr`
-The default locale is English. Translation fields are handled by the translation models associated with posts, categories, and settings.
-## Requirements
-- PHP 8.1 or newer
-- Composer 2
-- Node.js and npm
-- MySQL or MariaDB
-- Common PHP extensions used by Laravel:
-  - PDO
-  - Mbstring
-  - OpenSSL
-  - Fileinfo
-## Installation
-### 1. Clone the repository
-```bash
-git clone <repository-url>
-cd news-multi-languages
-```
-### 2. Install dependencies
-```bash
-composer install
-npm install
-```
-### 3. Configure the environment
-```bash
-cp .env.example .env
-php artisan key:generate
-```
-Update the database and application settings in `.env`:
-```dotenv
-APP_NAME="News Multi Languages"
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://localhost
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=news
-DB_USERNAME=root
-DB_PASSWORD=
-```
-### 4. Create the database
-Create an empty MySQL database, then run migrations and seed the default account:
-```bash
-php artisan migrate --seed
-```
-The database seeder creates:
-```text
-Email: admin@gmail.com
-Password: password
-```
-Change the default password before deploying the application.
-### 5. Start development servers
-Run Vite in one terminal:
-```bash
-npm run dev
-```
-Run Laravel in another terminal:
-```bash
-php artisan serve
-```
-The application is normally available at `http://127.0.0.1:8000`.
-Build production assets with:
-```bash
-npm run build
-```
-## User Roles and Permissions
-The project uses two primary account statuses:
-- `admin`: Full administrative access to users, categories, posts, and settings.
-- `writer`: Access to dashboard content and permissions to manage eligible posts.
-Authorization is enforced with Laravel policies and dashboard middleware. Users with no valid dashboard role are logged out when they attempt to access protected dashboard routes.
-## Dashboard
-Dashboard routes begin with `/dashboard` and require authentication.
-| Route | Purpose |
-|---|---|
-| `/dashboard` | Dashboard landing page |
-| `/dashboard/users` | Manage users |
-| `/dashboard/category` | Manage categories |
-| `/dashboard/posts` | Manage posts |
-| `/dashboard/settings` | Update global site settings |
-## Public Website
-| Route | Purpose |
-|---|---|
-| `/` | Home page and category-based post overview |
-| `/categories` | Category index |
-| `/categories/{category}` | Category page |
-| `/post/{post}` | Single post page |
-| `/login` | User login |
-## REST API
-API routes use the `/api` prefix and return JSON.
-| Method | Endpoint | Description |
+# Multilingual News & Content Platform
+
+A Laravel application for publishing multilingual news and managing posts, categories, users, and site settings. It combines public news pages with an authenticated dashboard and JSON API.
+
+## Core Features
+
+- Translation-backed posts, categories, and settings. Content language fields are configured for Arabic (`ar`), English (`en`), and French (`fr`); locale switching is enabled for English (`en`) and Arabic (`ar`).
+- Admin dashboard for users, categories, posts, and settings, with Yajra DataTables listings.
+- Policy-based authorization for dashboard actions, including admin checks and post-owner permissions.
+- Sanctum-protected API access for the current user, settings, and category administration.
+- Public pages for the news index, category listings, and individual posts.
+
+## API Overview
+
+Routes use the `/api` prefix. Authentication reflects the middleware declared in `routes/api.php`.
+
+| Endpoint group | HTTP methods | Sanctum required |
 |---|---|---|
-| `GET` | `/api/settings` | Get site settings; protected by Sanctum |
-| `GET` | `/api/categories` | Get paginated categories |
-| `GET` | `/api/categories/{id}` | Get a category |
-| `GET` | `/api/categories-with-posts` | Get categories with related posts |
-| `GET` | `/api/post?category_id={id}` | Get posts by category |
-| `GET` | `/api/post/{id}` | Get a post |
-| `GET` | `/api/user` | Get the authenticated user |
-`/api/categoryadmin` is also registered for authorized category administration. API write operations should be added with appropriate validation and Sanctum authorization before production use.
-## Project Structure
-```text
-app/
-├── Http/
-│   ├── Controllers/
-│   │   ├── api/           # REST API controllers
-│   │   ├── dashboard/     # Administrative controllers
-│   │   ├── website/       # Public website controllers
-│   │   └── Auth/          # Authentication controllers
-│   ├── Middleware/        # Status and locale middleware
-│   └── Resources/         # API resource transformations
-├── Models/                # Eloquent and translation models
-├── Policies/              # Authorization policies
-└── Providers/             # Laravel service providers
-database/
-├── migrations/            # Database schema
-├── seeders/               # Initial application data
-└── factories/             # Test data factories
-resources/views/
-├── website/               # Public-facing Blade views
-├── dashboard/             # Admin dashboard views
-└── auth/                  # Authentication views
-routes/
-├── web.php                # Public and authentication routes
-├── dashboard.php          # Dashboard routes
-└── api.php                # API routes
-```
-## Testing
-Run the test suite:
-```bash
-php artisan test
-```
-Or run PHPUnit directly:
-```bash
-./vendor/bin/phpunit
-```
-## Code Formatting
-Format PHP source code with Laravel Pint:
-```bash
-./vendor/bin/pint
-```
-## Production Deployment
-Before deployment, update `.env`:
-```dotenv
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://your-domain.com
-```
-Then prepare the application:
-```bash
-composer install --no-dev --optimize-autoloader
-npm run build
-php artisan optimize
-php artisan storage:link
-php artisan migrate --force
-```
-Store environment variables and application secrets outside source control. Configure database backups, application logging, file storage permissions, and HTTPS before exposing the service publicly.
-## Contributing
-1. Create a feature branch.
-2. Keep changes consistent with the existing Laravel structure.
-3. Add or update relevant tests.
-4. Run the test suite and Pint.
-5. Open a pull request with a clear description of the change.
-## License
-The Laravel framework is distributed under the [MIT License](https://opensource.org/licenses/MIT). This repository does not currently contain a project-level license file.
+| `/api/user` | `GET` | Yes |
+| `/api/settings` | `GET` | Yes |
+| `/api/categories`, `/api/categories/{id}`, `/api/categories-with-posts` | `GET` | No |
+| `/api/post`, `/api/post/{post}` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | No |
+| `/api/categoryadmin`, `/api/categoryadmin/{categoryadmin}` | `POST`, `PUT`, `PATCH`, `DELETE` | Yes |
+
+The post listing accepts a `category_id` query parameter.
+
+## Tech Stack
+
+| Package | Version declared in manifest |
+|---|---|
+| PHP | `^8.1` |
+| `laravel/framework` | `^10.0` |
+| `laravel/sanctum`, `laravel/ui`, `laravel/tinker` | `^3.3`, `^4.5`, `^2.8` |
+| `astrotomic/laravel-translatable` | `^11.15` |
+| `mcamara/laravel-localization` | `^2.0` |
+| `yajra/laravel-datatables`, `yajra/laravel-datatables-oracle` | `10.0`, `10.3.1` |
+| `staudenmeir/eloquent-eager-limit`, `guzzlehttp/guzzle` | `^1.0`, `^7.2` |
+| Composer dev: Faker, Pint, Sail, Mockery, Collision, PHPUnit, Ignition | `^1.9.1`, `^1.0`, `^1.18`, `^1.4.4`, `^7.0`, `^10.0`, `^2.0` |
+| npm dev: `@popperjs/core`, `axios`, `bootstrap`, `laravel-vite-plugin`, `sass`, `vite` | `^2.11.6`, `^1.1.2`, `^5.2.3`, `^0.7.2`, `^1.56.1`, `^4.0.0` |
+
+## Default Seeded Accounts
+
+| Account | Email | Role | Password |
+|---|---|---|---|
+| Admin | `admin@example.com` | `admin` | Value of `SEED_USER_PASSWORD` in `.env` |
+
+Set `SEED_USER_PASSWORD` to a unique password before running the seeder; user creation fails when it is unset or blank.
+
+## Local Setup & Installation
+
+1. Clone the repository and install dependencies:
+
+   ```bash
+   git clone https://github.com/ibrahem-kezzo/news-multi-languages.git
+   cd news-multi-languages
+   composer install
+   npm install
+   ```
+
+2. Create and configure the environment:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   Set database connection values in `.env` and set `SEED_USER_PASSWORD` to a unique password.
+
+3. Create an empty database matching the `.env` settings, then run migrations and seed the admin account:
+
+   ```bash
+   php artisan migrate --seed
+   ```
+
+4. Run the test suite:
+
+   ```bash
+   php artisan test
+   ```
+
+5. Start the application and frontend asset server:
+
+   ```bash
+   php artisan serve
+   npm run dev
+   ```
+
+   Build frontend assets with `npm run build`.
+
+## Screenshots
+
+<!-- Add screenshots when available:
+![Public site](docs/screenshots/public-site.png)
+![Admin dashboard](docs/screenshots/admin-dashboard.png)
+-->

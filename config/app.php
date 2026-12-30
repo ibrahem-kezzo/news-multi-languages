@@ -129,6 +129,8 @@ return [
 
     'key' => env('APP_KEY'),
 
+    'seed_user_password' => env('SEED_USER_PASSWORD'),
+
     'cipher' => 'AES-256-CBC',
 
     /*
